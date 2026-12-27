@@ -1,71 +1,69 @@
 # AI Exposure Modeling
 
-Selected implementation excerpts from an applied modelling study on how
-generative AI may reshape employment, wages and education planning.
+Implementation code and supporting data for a three-stage study of how
+generative AI may reshape employment, wages and educational planning.
 
-This repository is not a complete reproduction of the full three-model
-pipeline. It intentionally presents a small number of implementation scripts
-that map to specific sections of the accompanying paper, together with the
-public data inputs used by those scripts.
+The project connects three questions in one modelling pipeline: how exposed an
+occupation is to generative AI, how that exposure changes future labour demand,
+and how education systems can adjust enrolment and curricula in response.
 
-## What is included
+## Research Framework
 
-| Paper module | Script | Status |
-| --- | --- | --- |
-| GM(1,1) grey forecasting and validation | `gm11_forecast_validation.py` | Included |
-| Culinary education dual-module optimisation | `culinary_education_optimization.py` | Included |
-| Music education dual-module optimisation | `music_education_optimization.py` | Included |
-| TOPSIS Gen-AI impact index | — | Described in the paper |
-| Software-engineering education case | — | Described in the paper; input data included under `data_reference/` |
+### 1. Measuring occupational exposure with TOPSIS
 
-## Scripts
+The first stage builds a composite Gen-AI Impact Index for each occupation.
+Five task-level dimensions are aggregated with TOPSIS: automation potential,
+time-saving rate, quality improvement, task structure and pattern dependence.
+The resulting index acts as an occupation-specific input to the forecasting and
+education models.
 
-### 1. GM(1,1) forecasting and validation
+### 2. Forecasting employment and wages under AI impact
 
-`gm11_forecast_validation.py` implements the baseline GM(1,1) grey model and
-the validation checks described in the forecasting section of the paper:
+Historical employment and wage series from the U.S. Bureau of Labor Statistics
+are used to estimate a GM(1,1) grey forecasting model. Because the historical
+window is short and the future may shift with Gen-AI adoption, the pipeline
+combines baseline grey forecasts with an occupation-specific AI adjustment.
 
-- exponential-pattern ratio test
-- smooth-ratio test
-- residual and average-relative-error analysis
-- posterior-error ratio and small-error probability
-- diagnostic plots and a validation report
+The forecasting stage includes exponential-pattern, smooth-ratio, residual and
+posterior-error checks to assess model suitability and fit. The repository's
+`gm11_forecast_validation.py` implements these estimation and validation
+components, while the forecast tables for software developers, chefs and music
+directors/composers are available in the data files.
 
-The script uses an embedded employment time series for demonstration, so no
-external CSV is required.
+### 3. Educational planning optimisation
 
-### 2. Culinary education optimisation
+The final stage translates labour-market projections into two linked education
+decisions:
 
-`culinary_education_optimization.py` implements the dual-module model used for
-the culinary arts case:
+- **Enrolment scale:** a forward-looking adjustment that accounts for the lag
+  between admission and graduation, AI exposure and institutional stability.
+- **Curriculum structure:** a weighted reallocation of instructional resources
+  based on AI-impact dimensions, followed by normalisation under a fixed
+  resource constraint.
 
-- forward-looking enrollment-scale adjustment
-- AI-impact adjustment with stability term
-- micro-variance robustness testing
-- curriculum-weight adjustment with normalisation
-- comparison charts and report generation
+A small autoregressive micro-variance term is added to test whether enrolment
+recommendations remain stable under realistic forecast noise.
 
-The script reads:
+`culinary_education_optimization.py` implements this dual-module model for the
+culinary arts case. `music_education_optimization.py` implements the same
+framework for music directors and composers. The paper also presents the
+software-engineering case, whose prediction and validation tables are stored
+under `data_reference/`.
 
-- `Chefs_2020-2030_Prediction_Results.csv`
-- `cooks_em.xlsx`
+## Repository Contents
 
-Both files are included at the repository root with the exact names the script
-expects.
+### Python modules
 
-### 3. Music education optimisation
+| File | Focus |
+| --- | --- |
+| `gm11_forecast_validation.py` | GM(1,1) estimation, diagnostic tests and forecasting |
+| `culinary_education_optimization.py` | Culinary arts enrolment and curriculum optimisation |
+| `music_education_optimization.py` | Music education enrolment and curriculum optimisation |
 
-`music_education_optimization.py` implements the same dual-module structure
-for the music directors and composers case.
+### Input data
 
-The script reads:
-
-- `Music_Directors_Composers_2020-2030_Prediction_Results.csv`
-- `music_em.xlsx`
-
-## Data
-
-Included input files:
+The two optimisation scripts read the following files from the repository
+root:
 
 ```text
 Chefs_2020-2030_Prediction_Results.csv
@@ -74,12 +72,14 @@ Music_Directors_Composers_2020-2030_Prediction_Results.csv
 music_em.xlsx
 ```
 
-`data_reference/` contains supporting prediction and validation outputs for the
-three occupations covered in the paper, including software developers. The
-software-engineering implementation script is not included in this repository;
-the data is retained for completeness.
+The prediction CSV files contain historical actuals, baseline and AI-adjusted
+forecasts, and impact percentages. The Excel files contain programme-level
+enrolment and placement statistics.
 
-## Running a script
+`data_reference/` contains additional prediction and statistical-test outputs
+for the three occupations studied in the paper, including software developers.
+
+## Running the Code
 
 Python 3.10 or newer is recommended.
 
@@ -95,21 +95,24 @@ python culinary_education_optimization.py
 python music_education_optimization.py
 ```
 
-The education optimisation scripts are interactive: they prompt for the AI
-adjustment coefficient and chart-display mode. The default coefficient matches
-the paper setting, `alpha = 5.0`.
+The education optimisation scripts are interactive: they ask for the AI
+adjustment coefficient and chart-display choice. The default coefficient
+matches the paper setting, `alpha = 5.0`.
 
-## Data provenance
+## Data Sources
 
-Historical employment and wage figures come from public U.S. Bureau of Labor
-Statistics occupational projections. Enrollment figures are derived from
-public institutional reporting. No personal data is included.
+Historical employment and wage figures come from the U.S. Bureau of Labor
+Statistics Employment Projection Database. Programme enrolment and placement
+figures are derived from public institutional reporting and accreditation
+data. No personal data is included.
 
-## Notes
+## Methodological Notes
 
-- This repository contains selected implementation excerpts, not the complete
-  submission codebase.
-- The TOPSIS impact index is described in the paper but is not included here.
-- The software-engineering optimisation script is not included here; its public
-  input data is retained under `data_reference/`.
-- Figures produced by the scripts are intentionally ignored by Git.
+The education optimisation modules use weights `w1 = 0.6`, `w2 = 0.3` and
+`w3 = 0.1` for employment growth, AI exposure and stability. The curriculum
+adjustment uses `alpha = 5.0` to model a strong technological-shock scenario.
+The micro-variance test uses `sigma = 0.001`, `phi = 0.2` and a maximum annual
+shock of `±0.002`.
+
+The scripts are written as research code and prioritise transparent formulas,
+intermediate diagnostics and reproducible outputs over software packaging.
