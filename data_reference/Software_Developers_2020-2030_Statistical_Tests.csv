@@ -1,0 +1,4 @@
+Statistical_Test,Employment_Result,Salary_Result
+Exponential Pattern Test,PASS,PASS
+Residual Test (Average Error %),2.39%,0.97%
+Level Ratio Deviation Test (Average Deviation),0.106610,0.122040

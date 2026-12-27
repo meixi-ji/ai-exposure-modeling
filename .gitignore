@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+*.log
+
+# Model outputs and figures generated during local runs
+*.png
+*.pdf
+*.jpg
+*.jpeg
+*_Predictions.csv
+*_Model_Test_Report.csv
